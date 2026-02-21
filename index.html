@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>The Okes Hub — Single Page App</title>
+  <meta name="description" content="The Okes Hub — modern single-page app with Instagram gallery + WhatsApp quote generator." />
+
+  <style>
+    /* === THE OKES HUB (Logo-matched theme) ===
+      Palette extracted from the uploaded logo:
+      - Sky:   #D5E5FD
+      - Navy:  #051028
+      - Slate: #334259
+      - Steel: #6D7C93
+      - Mist:  #A7B6CE
+    */
+    :root{
+      --sky:#D5E5FD;
+      --navy:#051028;
+      --slate:#334259;
+      --steel:#6D7C93;
+      --mist:#A7B6CE;
+
+      --bg: #ECF3FF;                 /* soft sky background */
+      --panel: rgba(255,255,255,.78);
+      --panel2: rgba(255,255,255,.92);
+      --line: rgba(5,16,40,.10);
+      --text: rgba(5,16,40,.92);
+      --muted: rgba(51,66,89,.72);
+      --shadow: 0 18px 40px rgba(5,16,40,.10);
+
+      --accent: #051028;             /* navy primary */
+      --accent2: #334259;            /* slate secondary */
+
+      --radius: 18px;
+      --radius2: 26px;
+      --max: 1120px;
+
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    /* Optional dark mode (still brand-consistent) */
+    [data-theme="dark"]{
+      --bg: #070A12;
+      --panel: rgba(255,255,255,.06);
+      --panel2: rgba(255,255,255,.08);
+      --line: rgba(255,255,255,.12);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.68);
+      --shadow: 0 18px 45px rgba(0,0,0,.45);
+      --accent: #D5E5FD;
+      --accent2: #A7B6CE;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: var(--font);
+      color: var(--text);
+      background:
+        radial-gradient(900px 600px at 10% 0%, rgba(213,229,253,.85), transparent 55%),
+        radial-gradient(900px 600px at 95% 10%, rgba(167,182,206,.45), transparent 55%),
+        radial-gradient(900px 600px at 50% 120%, rgba(109,124,147,.18), transparent 60%),
+        var(--bg);
+      overflow-x:hidden;
+    }
+    a{ color: inherit; text-decoration: none; }
+    button,input,select,textarea{ font-family: inherit; }
+    .wrap{ width: min(var(--max), 92vw); margin: 0 auto; }
+
+    /* Top nav */
+    .topbar{
+      position: sticky;
+      top:0;
+      z-index: 50;
+      background: linear-gradient(to bottom, rgba(255,255,255,.88), rgba(255,255,255,.62));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    [data-theme="dark"] .topbar{
+      background: linear-gradient(to bottom, rgba(0,0,0,.25), rgba(0,0,0,.0));
+    }
+
+    .nav{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 0;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      min-width: 260px;
+    }
+
+    /* Use the uploaded logo image */
+    .brandLogo{
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.9);
+      box-shadow: 0 10px 25px rgba(5,16,40,.08);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      flex: 0 0 auto;
+    }
+    .brandLogo img{
+      width:100%;
+      height:100%;
+      object-fit: cover;
+    }
+
+    .brand h1{
+      font-size: 14px;
+      margin:0;
+      line-height:1.1;
+      letter-spacing: .2px;
+      color: var(--text);
+    }
+    .brand p{
+      margin:0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .tabs{
+      display:flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .tab{
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.62);
+      color: var(--muted);
+      cursor:pointer;
+      transition: transform .18s ease, background .18s ease, color .18s ease, border-color .18s ease;
+      font-size: 13px;
+      user-select:none;
+    }
+    [data-theme="dark"] .tab{
+      background: rgba(255,255,255,.06);
+      border-color: rgba(255,255,255,.12);
+    }
+    .tab:hover{ transform: translateY(-1px); color: var(--text); background: rgba(255,255,255,.88); }
+    [data-theme="dark"] .tab:hover{ background: rgba(255,255,255,.10); color: var(--text); }
+    .tab[aria-current="page"]{
+      color: var(--text);
+      border-color: rgba(5,16,40,.22);
+      background: linear-gradient(180deg, rgba(213,229,253,.92), rgba(255,255,255,.85));
+    }
+    [data-theme="dark"] .tab[aria-current="page"]{
+      border-color: rgba(213,229,253,.35);
+      background: linear-gradient(135deg, rgba(213,229,253,.18), rgba(167,182,206,.10));
+    }
+
+    .actions{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      min-width: 260px;
+      justify-content: flex-end;
+    }
+    .iconbtn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.70);
+      cursor:pointer;
+      transition: transform .18s ease, background .18s ease;
+      box-shadow: 0 10px 25px rgba(5,16,40,.06);
+    }
+    [data-theme="dark"] .iconbtn{
+      background: rgba(255,255,255,.06);
+      box-shadow: none;
+    }
+    .iconbtn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.92); }
+    [data-theme="dark"] .iconbtn:hover{ background: rgba(255,255,255,.10); }
+    .icon{ width: 18px; height: 18px; opacity:.9; }
+
+    /* Layout */
+    main{ padding: 26px 0 70px; }
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 920px){
+      .grid{ grid-template-columns: 1fr; }
+      .brand{ min-width:auto; }
+      .actions{ min-width:auto; }
+    }
+
+    .card{
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: var(--radius2);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    [data-theme="dark"] .card{ background: rgba(255,255,255,.06); }
+
+    .card.pad{ padding: 18px; }
+
+    .hero{
+      padding: 22px;
+      position: relative;
+      overflow:hidden;
+      border-radius: var(--radius2);
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(1200px 500px at 10% 0%, rgba(213,229,253,.95), transparent 55%),
+        radial-gradient(700px 400px at 90% 10%, rgba(167,182,206,.45), transparent 55%),
+        linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.55));
+      box-shadow: var(--shadow);
+    }
+    [data-theme="dark"] .hero{
+      background:
+        radial-gradient(1200px 500px at 10% 0%, rgba(213,229,253,.18), transparent 60%),
+        radial-gradient(700px 400px at 90% 10%, rgba(167,182,206,.12), transparent 60%),
+        rgba(255,255,255,.06);
+    }
+
+    .heroHeader{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .hero h2{
+      margin: 0 0 6px;
+      font-size: clamp(26px, 3vw, 40px);
+      letter-spacing: -0.8px;
+      line-height: 1.06;
+    }
+    .hero p{
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 62ch;
+    }
+
+    .pillrow{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 16px;
+    }
+    .pill{
+      display:inline-flex;
+      gap: 8px;
+      align-items:center;
+      padding: 9px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.70);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    [data-theme="dark"] .pill{ background: rgba(255,255,255,.06); color: var(--muted); }
+    .dot{
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--navy);
+      box-shadow: 0 0 0 5px rgba(5,16,40,.08);
+    }
+    [data-theme="dark"] .dot{
+      background: var(--sky);
+      box-shadow: 0 0 0 5px rgba(213,229,253,.12);
+    }
+
+    .cta{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      cursor:pointer;
+      font-weight: 750;
+      font-size: 13px;
+      background: rgba(255,255,255,.75);
+      color: var(--text);
+      transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+      box-shadow: 0 12px 28px rgba(5,16,40,.06);
+    }
+    [data-theme="dark"] .btn{
+      background: rgba(255,255,255,.06);
+      box-shadow: none;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.92);
+    }
+    [data-theme="dark"] .btn:hover{ background: rgba(255,255,255,.10); }
+    .btn.primary{
+      border-color: rgba(5,16,40,.20);
+      background: linear-gradient(180deg, rgba(213,229,253,.95), rgba(255,255,255,.88));
+    }
+    [data-theme="dark"] .btn.primary{
+      border-color: rgba(213,229,253,.35);
+      background: linear-gradient(135deg, rgba(213,229,253,.18), rgba(167,182,206,.10));
+    }
+    .btn .icon{ width: 16px; height: 16px; }
+
+    .sectionTitle{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .sectionTitle h3{
+      margin:0;
+      font-size: 12px;
+      letter-spacing: .48px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .divider{ height: 1px; background: var(--line); margin: 12px 0; }
+
+    /* SPA Views */
+    .view{ display:none; }
+    .view.active{ display:block; animation: fade .22s ease both; }
+    @keyframes fade{ from{ opacity:.0; transform: translateY(6px);} to{ opacity:1; transform:none;} }
+
+    /* Tiles */
+    .tiles{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    @media (max-width: 560px){ .tiles{ grid-template-columns: 1fr; } }
+    .tile{
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.72);
+      transition: transform .18s ease, background .18s ease;
+      box-shadow: 0 12px 28px rgba(5,16,40,.04);
+    }
+    [data-theme="dark"] .tile{
+      background: rgba(255,255,255,.06);
+      box-shadow: none;
+    }
+    .tile:hover{ transform: translateY(-1px); background: rgba(255,255,255,.92); }
+    [data-theme="dark"] .tile:hover{ background: rgba(255,255,255,.10); }
+    .tile h4{ margin: 0 0 6px; font-size: 14px; letter-spacing: -0.2px; }
+    .tile p{ margin:0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+    /* Sidebar cards */
+    .sideStack{ display:grid; gap: 12px; }
+    .stat{
+      display:flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.72);
+      box-shadow: 0 12px 28px rgba(5,16,40,.04);
+    }
+    [data-theme="dark"] .stat{ background: rgba(255,255,255,.06); box-shadow:none; }
+    .stat .k{ color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .35px; }
+    .stat .v{ font-weight: 800; font-size: 13px; }
+
+    .footer{
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+      padding: 0 2px;
+    }
+
+    /* Toast */
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: rgba(5,16,40,.90);
+      color: rgba(255,255,255,.92);
+      border: 1px solid rgba(255,255,255,.14);
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      display:none;
+      z-index: 99;
+      backdrop-filter: blur(14px);
+    }
+    [data-theme="dark"] .toast{
+      background: rgba(255,255,255,.88);
+      color: rgba(5,16,40,.92);
+      border: 1px solid rgba(255,255,255,.18);
+    }
+
+    /* Gallery */
+    .galleryGrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    @media (max-width:760px){ .galleryGrid{ grid-template-columns:1fr; } }
+    .igWrap{
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.72);
+      overflow:hidden;
+      box-shadow: 0 12px 28px rgba(5,16,40,.04);
+    }
+    [data-theme="dark"] .igWrap{ background: rgba(255,255,255,.06); box-shadow:none; }
+    .igWrap .igTop{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:12px 12px 10px;
+      border-bottom:1px solid var(--line);
+    }
+    .igWrap .igTop b{ font-size:13px; }
+    .igWrap .igTop a{ font-size:12px; color: var(--muted); }
+    .igEmbed{ padding:12px; }
+    .igFallback{ display:none; padding:12px; color:var(--muted); font-size:13px; line-height:1.5; }
+    .igMiniBtn{
+      padding:8px 10px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.78);
+      font-weight:800;
+      font-size:12px;
+      cursor:pointer;
+    }
+    [data-theme="dark"] .igMiniBtn{ background: rgba(255,255,255,.06); }
+
+    /* Form */
+    .formGrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    @media (max-width:700px){ .formGrid{ grid-template-columns:1fr; } }
+    .field label{ display:block; font-size:12px; color:var(--muted); margin:0 0 6px; }
+    .control{
+      width:100%;
+      padding:11px 12px;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.78);
+      color: var(--text);
+      outline:none;
+      transition: box-shadow .18s ease, border-color .18s ease, background .18s ease;
+    }
+    [data-theme="dark"] .control{ background: rgba(255,255,255,.06); color: var(--text); }
+    .control:focus{
+      border-color: rgba(5,16,40,.22);
+      box-shadow: 0 0 0 4px rgba(213,229,253,.65);
+    }
+    [data-theme="dark"] .control:focus{
+      border-color: rgba(213,229,253,.35);
+      box-shadow: 0 0 0 4px rgba(213,229,253,.18);
+    }
+    textarea.control{ min-height:110px; resize:vertical; }
+
+    .formActions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+
+    .previewBox{
+      margin-top:12px;
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.72);
+      padding:12px;
+      box-shadow: 0 12px 28px rgba(5,16,40,.04);
+    }
+    [data-theme="dark"] .previewBox{ background: rgba(255,255,255,.06); box-shadow:none; }
+    .previewBox pre{
+      margin:0;
+      white-space:pre-wrap;
+      word-break:break-word;
+      color: var(--muted);
+      font-size:13px;
+      line-height:1.5;
+    }
+    .note{ color:var(--muted); font-size:12px; line-height:1.5; margin-top:8px; }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#home" data-route="home" aria-label="Go to Home">
+        <div class="brandLogo" aria-hidden="true">
+          <!-- Put your uploaded logo file next to this HTML and name it: okes-logo.jpg
+               OR replace the src with your own path. -->
+          <img src="okes-logo.jpg" alt="The Okes Hub logo" onerror="this.style.display='none'; this.parentElement.style.background='#D5E5FD';" />
+        </div>
+        <div>
+          <h1>The Okes Hub</h1>
+          <p>Art • Printing • Customization</p>
+        </div>
+      </a>
+
+      <nav class="tabs" aria-label="Primary navigation">
+        <div class="tab" role="link" tabindex="0" data-route="home" aria-current="page">Home</div>
+        <div class="tab" role="link" tabindex="0" data-route="about">About</div>
+        <div class="tab" role="link" tabindex="0" data-route="services">Services</div>
+        <div class="tab" role="link" tabindex="0" data-route="gallery">Gallery</div>
+        <div class="tab" role="link" tabindex="0" data-route="market">Market</div>
+        <div class="tab" role="link" tabindex="0" data-route="contact">Order / Quote</div>
+      </nav>
+
+      <div class="actions">
+        <button class="iconbtn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">
+          <svg class="icon" viewBox="0 0 24 24" fill="none">
+            <path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5.2 5.2 3.8 3.8M20.2 20.2l-1.4-1.4M18.8 5.2l1.4-1.4M3.8 20.2l1.4-1.4"
+                  stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <a class="iconbtn" href="https://www.instagram.com/theokes_hub/" target="_blank" rel="noopener" title="Open Instagram" aria-label="Open Instagram">
+          <svg class="icon" viewBox="0 0 24 24" fill="none">
+            <path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9A5.5 5.5 0 0 1 16.5 22h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Z" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 16.2A4.2 4.2 0 1 0 12 7.8a4.2 4.2 0 0 0 0 8.4Z" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M17.2 6.8h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </a>
+
+        <a class="iconbtn" href="https://www.youtube.com/@TheOkes_hub" target="_blank" rel="noopener" title="Open YouTube" aria-label="Open YouTube">
+          <svg class="icon" viewBox="0 0 24 24" fill="none">
+            <path d="M21.5 7.2a3 3 0 0 0-2.1-2.1C17.6 4.6 12 4.6 12 4.6s-5.6 0-7.4.5A3 3 0 0 0 2.5 7.2 31.5 31.5 0 0 0 2.5 12s0 2.7.5 4.8a3 3 0 0 0 2.1 2.1c1.8.5 7.4.5 7.4.5s5.6 0 7.4-.5a3 3 0 0 0 2.1-2.1c.5-2.1.5-4.8.5-4.8s0-2.7-.5-4.8Z" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M10.4 9.6 15.6 12l-5.2 2.4V9.6Z" fill="currentColor"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <!-- MAIN COLUMN -->
+      <section>
+        <!-- HOME -->
+        <div class="view active" id="view-home">
+          <div class="hero">
+            <div class="heroHeader">
+              <div>
+                <h2>The Okes Hub</h2>
+                <p>
+                  A clean, modern hub for <b>art</b>, <b>printing</b>, <b>custom designs</b>, and merch —
+                  styled to match your logo’s sky + navy identity.
+                </p>
+              </div>
+              <span class="pill" title="Brand theme">Sky • Navy • Minimal</span>
+            </div>
+
+            <div class="pillrow" aria-label="Highlights">
+              <span class="pill"><span class="dot"></span> Customization</span>
+              <span class="pill"><span class="dot"></span> Printing & Branding</span>
+              <span class="pill"><span class="dot"></span> Anime Merch</span>
+              <span class="pill"><span class="dot"></span> Apparel & Art</span>
+            </div>
+
+            <div class="cta">
+              <a class="btn primary" href="#services" data-route="services">
+                <svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                Explore Services
+              </a>
+              <a class="btn" href="#gallery" data-route="gallery">
+                View Gallery
+                <svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M4 7h6M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </a>
+              <a class="btn" href="#contact" data-route="contact">Order / Quote</a>
+            </div>
+          </div>
+
+          <div class="card pad" style="margin-top:14px;">
+            <div class="sectionTitle">
+              <h3>App goal</h3>
+              <span class="pill" title="Single-file SPA">Single HTML • SPA</span>
+            </div>
+            <div class="divider"></div>
+            <p style="margin:0;color:var(--muted);line-height:1.6;font-size:14px;">
+              A single-page site that showcases <b>The Okes Hub</b>, displays a <b>gallery</b>, and
+              includes a <b>WhatsApp quote generator</b> for fast orders.
+            </p>
+          </div>
+        </div>
+
+        <!-- ABOUT -->
+        <div class="view" id="view-about">
+          <div class="card pad">
+            <div class="sectionTitle"><h3>About</h3><span class="pill">The Okes Hub</span></div>
+            <div class="divider"></div>
+            <p style="margin:0 0 12px;color:var(--muted);line-height:1.65;font-size:14px;">
+              <b>The Okes Hub</b> is a creative destination for <b>art</b>, <b>printing</b>, <b>branding</b>, and <b>custom work</b> —
+              turning ideas into wearable and printable designs.
+            </p>
+            <div class="tiles">
+              <div class="tile"><h4>What it is</h4><p>A creative services + merch hub turning ideas into clean, custom outputs.</p></div>
+              <div class="tile"><h4>Brand vibe</h4><p>Minimal + bold (sky background + navy typography).</p></div>
+              <div class="tile"><h4>Online</h4><p>Instagram & YouTube under <b>@theokes_hub</b> / <b>@TheOkes_hub</b>.</p></div>
+              <div class="tile"><h4>Use cases</h4><p>Custom merch, branded prints, apparel, and art services.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SERVICES -->
+        <div class="view" id="view-services">
+          <div class="card pad">
+            <div class="sectionTitle"><h3>Services</h3><span class="pill">Creative + Print</span></div>
+            <div class="divider"></div>
+            <p style="margin:0;color:var(--muted);line-height:1.65;font-size:14px;">
+              A snapshot of what The Okes Hub offers/promotes:
+            </p>
+            <div class="tiles" style="margin-top:12px;">
+              <div class="tile"><h4>Printing & Branding</h4><p>Print work, branding and production services for individuals and small businesses.</p></div>
+              <div class="tile"><h4>Embroidery</h4><p>Embroidery options for apparel and branded items.</p></div>
+              <div class="tile"><h4>Custom Designs</h4><p>Bring your idea/design — get it developed into a custom piece.</p></div>
+              <div class="tile"><h4>Anime Merch</h4><p>Anime-inspired merch and clothing promoted on Instagram.</p></div>
+              <div class="tile"><h4>Dynamic Clothing</h4><p>Shirts, jackets, hoodies, and other apparel lines.</p></div>
+              <div class="tile"><h4>Art Services</h4><p>Art sketches/collections for sale + hireable art services for spaces and events.</p></div>
+              <div class="tile"><h4>Shoe Restoration</h4><p>Custom paint and color restoration for shoes and sneakers.</p></div>
+              <div class="tile"><h4>Community / Wall Art</h4><p>Wall art services for schools, creches, community centers and business walls.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GALLERY -->
+        <div class="view" id="view-gallery">
+          <div class="card pad">
+            <div class="sectionTitle">
+              <h3>Gallery</h3>
+              <span class="pill">From Instagram</span>
+            </div>
+            <div class="divider"></div>
+
+            <p style="margin:0 0 12px;color:var(--muted);line-height:1.65;font-size:14px;">
+              Embedded posts from <b>@theokes_hub</b>. If embeds don’t load, use “Open on Instagram”.
+            </p>
+
+            <div class="galleryGrid" id="galleryGrid"></div>
+
+            <div class="note">
+              Add more post links in <b>IG_POSTS</b> inside the script below.
+            </div>
+          </div>
+        </div>
+
+        <!-- MARKET -->
+        <div class="view" id="view-market">
+          <div class="card pad">
+            <div class="sectionTitle"><h3>Market</h3><span class="pill">Who it’s for</span></div>
+            <div class="divider"></div>
+            <div class="tiles">
+              <div class="tile"><h4>Individuals</h4><p>People who want unique custom pieces: anime merch, apparel and prints.</p></div>
+              <div class="tile"><h4>Small businesses</h4><p>Brands needing printing/embroidery/design to look professional.</p></div>
+              <div class="tile"><h4>Creators</h4><p>Artists and creators translating ideas into tangible merch.</p></div>
+              <div class="tile"><h4>Local community</h4><p>Schools, community centers and venues that want wall art/services.</p></div>
+            </div>
+            <div class="divider"></div>
+            <p style="margin:0;color:var(--muted);line-height:1.65;font-size:14px;">
+              The Okes Hub sits at the intersection of <b>creative services</b> + <b>merch production</b>.
+            </p>
+          </div>
+        </div>
+
+        <!-- CONTACT / ORDER -->
+        <div class="view" id="view-contact">
+          <div class="card pad">
+            <div class="sectionTitle">
+              <h3>Order / Quote</h3>
+              <span class="pill">WhatsApp generator</span>
+            </div>
+            <div class="divider"></div>
+
+            <p style="margin:0 0 12px;color:var(--muted);line-height:1.65;font-size:14px;">
+              Fill this in and we’ll generate a clean WhatsApp message you can send instantly.
+            </p>
+
+            <form id="quoteForm" autocomplete="on">
+              <div class="formGrid">
+                <div class="field">
+                  <label for="q_name">Your name</label>
+                  <input class="control" id="q_name" name="name" placeholder="e.g. Teboho" required />
+                </div>
+
+                <div class="field">
+                  <label for="q_phone">Your phone (optional)</label>
+                  <input class="control" id="q_phone" name="phone" placeholder="e.g. 07X XXX XXXX" />
+                </div>
+
+                <div class="field">
+                  <label for="q_service">Service</label>
+                  <select class="control" id="q_service" name="service" required>
+                    <option value="" selected disabled>Select a service</option>
+                    <option>Printing</option>
+                    <option>Branding / Design</option>
+                    <option>Embroidery</option>
+                    <option>Custom Clothing (T-shirt / Hoodie / Jacket)</option>
+                    <option>Anime Merch</option>
+                    <option>Shoe Customization / Restoration</option>
+                    <option>Art / Sketch / Wall Art</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="q_qty">Quantity (optional)</label>
+                  <input class="control" id="q_qty" name="qty" type="number" min="1" placeholder="e.g. 10" />
+                </div>
+
+                <div class="field">
+                  <label for="q_deadline">Deadline (optional)</label>
+                  <input class="control" id="q_deadline" name="deadline" type="date" />
+                </div>
+
+                <div class="field">
+                  <label for="q_delivery">Delivery / Pickup</label>
+                  <select class="control" id="q_delivery" name="delivery">
+                    <option>Pickup</option>
+                    <option>Delivery</option>
+                    <option>Not sure yet</option>
+                  </select>
+                </div>
+
+                <div class="field" style="grid-column:1/-1">
+                  <label for="q_details">Details (size, colors, design idea, etc.)</label>
+                  <textarea class="control" id="q_details" name="details" placeholder="Describe what you want... (include sizes, colors, placement, and any extra requests)" required></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="q_budget">Budget range (optional)</label>
+                  <input class="control" id="q_budget" name="budget" placeholder="e.g. R300 - R600" />
+                </div>
+
+                <div class="field">
+                  <label for="q_files">Design / reference link (optional)</label>
+                  <input class="control" id="q_files" name="files" placeholder="Paste a Google Drive/Dropbox link or IG link" />
+                </div>
+              </div>
+
+              <div class="formActions">
+                <button class="btn primary" type="submit">
+                  Generate & Open WhatsApp
+                  <svg class="icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M20.5 11.2a8.5 8.5 0 0 1-12.7 7.4L4 19.8l1.3-3.6A8.5 8.5 0 1 1 20.5 11.2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M8.7 9.4c.4-1 1.1-1.2 1.5-.6l.8 1.1c.3.5.2.9-.1 1.2l-.4.3c.5 1 1.5 2 2.5 2.5l.3-.4c.3-.4.7-.4 1.2-.1l1.1.8c.6.4.4 1.1-.6 1.5-1.3.5-3.8-.4-5.9-2.4-2-2-2.9-4.6-2.4-5.9Z" fill="currentColor" opacity=".85"/>
+                  </svg>
+                </button>
+
+                <button class="btn" type="button" id="copyMsgBtn">Copy message</button>
+                <button class="btn" type="button" id="clearFormBtn">Clear</button>
+                <a class="btn" href="https://www.instagram.com/theokes_hub/" target="_blank" rel="noopener">Instagram DM</a>
+              </div>
+
+              <div class="previewBox" aria-label="WhatsApp message preview">
+                <pre id="msgPreview">Fill the form to preview your WhatsApp message here…</pre>
+              </div>
+
+              <div class="note">
+                WhatsApp number set to: <b id="phoneText">068 075 7672</b> (change it in <b>WHATSAPP_E164</b> in the script).
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- SIDEBAR -->
+      <aside class="sideStack">
+        <div class="card pad">
+          <div class="sectionTitle">
+            <h3>Snapshot</h3>
+            <span class="pill">Brand-matched UI</span>
+          </div>
+          <div class="divider"></div>
+
+          <div class="stat">
+            <div>
+              <div class="k">Theme</div>
+              <div class="v">Sky + Navy Minimal</div>
+            </div>
+            <span class="pill">Modern</span>
+          </div>
+
+          <div class="stat">
+            <div>
+              <div class="k">Gallery</div>
+              <div class="v">Instagram embeds</div>
+            </div>
+            <span class="pill">Social</span>
+          </div>
+
+          <div class="stat">
+            <div>
+              <div class="k">Orders</div>
+              <div class="v">WhatsApp auto-message</div>
+            </div>
+            <span class="pill">Fast</span>
+          </div>
+
+          <div class="divider"></div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn primary" href="#contact" data-route="contact">Get a quote</a>
+            <a class="btn" href="#gallery" data-route="gallery">Open gallery</a>
+          </div>
+
+          <div class="footer">
+            <b>Logo tip:</b> put your uploaded logo next to this HTML and name it <b>okes-logo.jpg</b>
+            (or change the <code>src</code> in the header).
+          </div>
+        </div>
+
+        <div class="card pad">
+          <div class="sectionTitle"><h3>Social</h3><span class="pill">@theokes_hub</span></div>
+          <div class="divider"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn primary" href="https://www.instagram.com/theokes_hub/" target="_blank" rel="noopener">Instagram</a>
+            <a class="btn" href="https://www.youtube.com/@TheOkes_hub" target="_blank" rel="noopener">YouTube</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Instagram embed script (required for gallery embeds) -->
+  <script async src="https://www.instagram.com/embed.js"></script>
+
+  <script>
+  (function(){
+    // ====== CONFIG ======
+    // WhatsApp number in E.164 (South Africa example): 27680757672  (for 068 075 7672)
+    const WHATSAPP_E164 = "27680757672";
+
+    // Instagram post URLs (add/remove as needed)
+    const IG_POSTS = [
+      "https://www.instagram.com/theokes_hub/p/DBlRfiYoyvl/",
+      "https://www.instagram.com/p/DUs7dOzCo6u/",
+      "https://www.instagram.com/p/DUs6dp8Cv5l/",
+      "https://www.instagram.com/p/DUwNGX8jfeY/",
+      "https://www.instagram.com/p/DUWe-Z5k55c/",
+      "https://www.instagram.com/p/DU771i4COdr/"
+    ];
+
+    // ====== ROUTING / UI ======
+    const routes = ["home","about","services","gallery","market","contact"];
+    const tabs = Array.from(document.querySelectorAll(".tab[data-route]"));
+    const views = new Map(routes.map(r => [r, document.getElementById("view-" + r)]));
+    const toastEl = document.getElementById("toast");
+    const themeBtn = document.getElementById("themeBtn");
+
+    const state = { theme: localStorage.getItem("okes_theme") || "light" };
+
+    function setTheme(theme){
+      document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+      state.theme = theme === "dark" ? "dark" : "light";
+      localStorage.setItem("okes_theme", state.theme);
+      toast("Theme: " + state.theme);
+    }
+    function toast(msg){
+      toastEl.textContent = msg;
+      toastEl.style.display = "block";
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(()=> toastEl.style.display = "none", 1800);
+    }
+    function normalizeRoute(hash){
+      const clean = (hash || "").replace("#","").trim().toLowerCase();
+      return routes.includes(clean) ? clean : "home";
+    }
+    function go(route){
+      const r = routes.includes(route) ? route : "home";
+      for (const [k, el] of views.entries()) el.classList.toggle("active", k === r);
+      tabs.forEach(t => t.setAttribute("aria-current", t.dataset.route === r ? "page" : "false"));
+      if (location.hash !== "#" + r) history.replaceState(null, "", "#" + r);
+
+      const activeView = views.get(r);
+      activeView.setAttribute("tabindex","-1");
+      activeView.focus({preventScroll:true});
+      activeView.removeAttribute("tabindex");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (r === "gallery") renderGallery();
+    }
+
+    function activateFromEl(el){
+      const r = el.getAttribute("data-route");
+      if (r) go(r);
+    }
+    tabs.forEach(t => {
+      t.addEventListener("click", ()=> activateFromEl(t));
+      t.addEventListener("keydown", (e)=>{
+        if (e.key === "Enter" || e.key === " "){ e.preventDefault(); activateFromEl(t); }
+      });
+    });
+    document.querySelectorAll("[data-route]").forEach(el=>{
+      el.addEventListener("click", (e)=>{
+        const r = el.getAttribute("data-route");
+        if (!r) return;
+        e.preventDefault();
+        go(r);
+      });
+    });
+    window.addEventListener("hashchange", ()=> go(normalizeRoute(location.hash)));
+
+    themeBtn.addEventListener("click", ()=> setTheme(state.theme === "light" ? "dark" : "light"));
+    setTheme(state.theme);
+
+    // ====== GALLERY ======
+    let galleryRendered = false;
+    const galleryGrid = document.getElementById("galleryGrid");
+
+    function makeIGCard(url){
+      const wrap = document.createElement("div");
+      wrap.className = "igWrap";
+
+      const top = document.createElement("div");
+      top.className = "igTop";
+      top.innerHTML = `<b>Instagram Post</b><a href="${url}" target="_blank" rel="noopener">Open on Instagram →</a>`;
+      wrap.appendChild(top);
+
+      const embed = document.createElement("div");
+      embed.className = "igEmbed";
+      embed.innerHTML = `
+        <blockquote class="instagram-media" data-instgrm-permalink="${url}" data-instgrm-version="14"
+          style="background:transparent;border:0;margin:0;max-width:540px;min-width:280px;width:100%;">
+        </blockquote>
+      `;
+      wrap.appendChild(embed);
+
+      const fallback = document.createElement("div");
+      fallback.className = "igFallback";
+      fallback.innerHTML = `
+        Embeds blocked? Open the post directly:
+        <div style="margin-top:10px">
+          <a class="igMiniBtn" href="${url}" target="_blank" rel="noopener">Open on Instagram</a>
+        </div>
+      `;
+      wrap.appendChild(fallback);
+
+      return wrap;
+    }
+
+    function renderGallery(){
+      if (galleryRendered) {
+        if (window.instgrm?.Embeds?.process) window.instgrm.Embeds.process();
+        return;
+      }
+      galleryRendered = true;
+
+      galleryGrid.innerHTML = "";
+      IG_POSTS.forEach(url => galleryGrid.appendChild(makeIGCard(url)));
+
+      setTimeout(()=>{
+        if (window.instgrm?.Embeds?.process) window.instgrm.Embeds.process();
+
+        setTimeout(()=>{
+          document.querySelectorAll(".igWrap").forEach(card=>{
+            const hasIframe = card.querySelector("iframe");
+            if (!hasIframe) {
+              const fb = card.querySelector(".igFallback");
+              if (fb) fb.style.display = "block";
+            }
+          });
+        }, 1200);
+      }, 300);
+    }
+
+    // ====== WHATSAPP ORDER/QUOTE ======
+    const form = document.getElementById("quoteForm");
+    const msgPreview = document.getElementById("msgPreview");
+    const copyMsgBtn = document.getElementById("copyMsgBtn");
+    const clearFormBtn = document.getElementById("clearFormBtn");
+
+    function esc(s){ return (s || "").toString().trim(); }
+
+    function buildMessage(){
+      const data = new FormData(form);
+      const name = esc(data.get("name"));
+      const phone = esc(data.get("phone"));
+      const service = esc(data.get("service"));
+      const qty = esc(data.get("qty"));
+      const deadline = esc(data.get("deadline"));
+      const delivery = esc(data.get("delivery"));
+      const details = esc(data.get("details"));
+      const budget = esc(data.get("budget"));
+      const files = esc(data.get("files"));
+
+      const lines = [];
+      lines.push("Hi The Okes Hub 👋");
+      lines.push("");
+      lines.push("I’d like a quote / place an order:");
+      lines.push(`• Name: ${name}`);
+      if (phone) lines.push(`• My number: ${phone}`);
+      lines.push(`• Service: ${service}`);
+      if (qty) lines.push(`• Quantity: ${qty}`);
+      if (delivery) lines.push(`• Delivery/Pickup: ${delivery}`);
+      if (deadline) lines.push(`• Deadline: ${deadline}`);
+      if (budget) lines.push(`• Budget: ${budget}`);
+      if (files) lines.push(`• Reference/Files: ${files}`);
+      lines.push("");
+      lines.push("Details:");
+      lines.push(details);
+      return lines.join("\n");
+    }
+
+    function waLinkFromMessage(msg){
+      const encoded = encodeURIComponent(msg);
+      return `https://wa.me/${WHATSAPP_E164}?text=${encoded}`;
+    }
+
+    async function copyText(text){
+      try{
+        await navigator.clipboard.writeText(text);
+        toast("Copied to clipboard");
+      }catch{
+        const ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select(); document.execCommand("copy");
+        document.body.removeChild(ta);
+        toast("Copied to clipboard");
+      }
+    }
+
+    function refreshPreview(){
+      try{
+        msgPreview.textContent = buildMessage();
+      }catch{
+        msgPreview.textContent = "Fill the form to preview your WhatsApp message here…";
+      }
+    }
+
+    form.addEventListener("input", refreshPreview);
+
+    form.addEventListener("submit", (e)=>{
+      e.preventDefault();
+      const msg = buildMessage();
+      msgPreview.textContent = msg;
+      window.open(waLinkFromMessage(msg), "_blank", "noopener");
+      toast("Opening WhatsApp…");
+    });
+
+    copyMsgBtn.addEventListener("click", ()=>{
+      const msg = buildMessage();
+      msgPreview.textContent = msg;
+      copyText(msg);
+    });
+
+    clearFormBtn.addEventListener("click", ()=>{
+      form.reset();
+      msgPreview.textContent = "Fill the form to preview your WhatsApp message here…";
+      toast("Cleared");
+    });
+
+    // Initial route
+    go(normalizeRoute(location.hash));
+  })();
+  </script>
+</body>
+</html>
